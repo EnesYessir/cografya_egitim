@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f2ec">
+  <meta name="description" content="GeoAtlas ile Türkiye'nin coğrafyasını etkileşimli harita katmanları, keşifler ve kısa oyunlarla öğren.">
+  <title>GeoAtlas — Türkiye'yi keşfet</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="shell topbar">
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="layer-panel" aria-label="Modları ve harita katmanlarını aç"><span></span><span></span><span></span></button>
+    <a class="brand" href="#" aria-label="GeoAtlas ana sayfa">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14.5" stroke="currentColor" stroke-width="1.7"/><path d="M4 18h28M18 3.5c4.2 4.1 6.2 8.9 6.2 14.5S22.2 28.4 18 32.5C13.8 28.4 11.8 23.6 11.8 18S13.8 7.6 18 3.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m8 25 6-4 4 2 7-8 4 2" stroke="#E8B978" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>Geo<span class="brand-accent">Atlas</span></span>
+    </a>
+    <nav class="nav" aria-label="Ana gezinme">
+      <a href="#dersler">Ders rotası</a>
+      <a href="#map-layout">Harita</a>
+      <a href="#harita-oyunu">Konumu Bul</a>
+      <a href="#kartlar">Kavram kartları</a>
+      <a href="#sozluk">Sözlük</a>
+      <a href="#oyna">Test &amp; tekrar</a>
+    </nav>
+  </header>
+
+  <section class="bep-assist shell" id="bep-assist" hidden aria-live="polite">
+    <p><strong>BEP = Bireyselleştirilmiş Eğitim Programı.</strong> Bu görünüm; farklı öğrenme ihtiyaçları olan öğrenciler için yazıları büyütür, soruları kısaltır ve seçenekleri sadeleştirir. İstersen ders içeriklerini sesli dinleyebilirsin.</p>
+    <button class="button button-green" id="read-aloud" type="button" aria-pressed="false">🔊 Sayfayı sesli oku</button>
+  </section>
+
+  <main>
+    <section class="shell intro" id="kesfet">
+      <div class="intro-content">
+        <div class="eyebrow"><span aria-hidden="true">✦</span> TÜRKİYE · ETKİLEŞİMLİ COĞRAFYA ATLASI</div>
+        <h1>Coğrafya dersini<br><span>haritada öğren.</span></h1>
+        <p class="intro-copy">9–12. sınıf öğrencileri için konu rotaları, kavram kartları, testler ve harita görevleri.</p>
+        <div class="hero-highlights">
+          <span>16 konu · 4 sınıf düzeyi</span>
+          <span>24 kavram kartı · test ve tekrar</span>
+        </div>
+        <div class="intro-actions">
+          <a class="button button-green" href="#dersler">Ders rotasına başla&nbsp; ↗</a>
+          <a class="button button-outline" href="#harita-oyunu">Konumu Bul oyna&nbsp; ⌖</a>
+          <button class="button button-outline" id="locate-button" title="Türkiye haritasına dön">Türkiye'ye odaklan&nbsp; ⌖</button>
+          <button class="button button-outline" id="install-app" type="button" hidden>Uygulamayı yükle&nbsp; ↓</button>
+        </div>
+        <p class="pwa-status" id="pwa-status" aria-live="polite"></p>
+      </div>
+      <figure class="hero-visual" aria-labelledby="hero-visual-caption">
+        <div class="hero-visual-header"><span>SAHA ATLASI&nbsp; / &nbsp;01</span><span>TR · 9—12</span></div>
+        <div class="hero-sticker" aria-hidden="true">HARİTA<br>KAŞİFİ</div>
+        <img class="hero-photo" src="certificate-background.jpg" alt="Kapadokya'da gün doğumunda sıcak hava balonları ve peri bacaları" fetchpriority="high">
+        <svg class="hero-flight-path" viewBox="0 0 500 360" aria-hidden="true">
+          <path class="flight-route" d="M54 270C112 221 151 245 190 190s68-87 111-48 83 92 145 6"/>
+          <circle class="flight-pin" cx="190" cy="190" r="7"/>
+          <circle class="flight-pulse" cx="190" cy="190" r="18"/>
+        </svg>
+        <div class="hero-coordinate-card"><span>SAHA NOKTASI · KAPADOKYA</span><strong>38°38′ K&nbsp; / &nbsp;34°50′ D</strong><small>Nevşehir · İç Anadolu · Türkiye</small></div>
+        <figcaption class="hero-visual-caption" id="hero-visual-caption">Harita katmanlarını karşılaştır · örüntüleri keşfet</figcaption>
+      </figure>
+    </section>
+
+    <button class="menu-backdrop" id="menu-backdrop" type="button" aria-label="Katman menüsünü kapat"></button>
+    <section class="shell map-layout" id="map-layout" aria-label="Etkileşimli Türkiye haritası">
+      <aside class="side-card layer-card" id="layer-panel" aria-label="Harita katmanları">
+        <div class="side-heading"><h2>Harita katmanları</h2><button class="icon-button" id="clear-layers" aria-label="Tüm katmanları kapat" title="Tüm katmanları kapat">↺</button></div>
+        <section class="layer-modes" aria-label="Harita modları">
+          <h3>Modlar</h3>
+          <div class="mode-list">
+            <button class="button button-outline theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Karanlık modu aç">☾ <span>Görünüm</span></button>
+            <button class="button button-outline button-bep" id="bep-toggle" type="button" aria-pressed="false" aria-controls="bep-assist" title="Bireyselleştirilmiş Eğitim Programı: kolay okuma ve dinleme seçenekleri">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M5 8h14M7 8v3a5 5 0 0 0 10 0V8M4 21h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              BEP modu
+            </button>
+            <button class="button button-outline" id="vr-toggle" type="button" aria-pressed="false" title="Telefonu hareket ettirerek haritayı kaydır">🥽 Jiroskopla keşfet</button>
+          </div>
+        </section>
+        <p class="layer-help">İncelemek istediğin konuyu seç. Katmanlar harita üzerinde gösterilir.</p>
+        <div class="opacity-control">
+          <label for="layer-opacity">Katman saydamlığı</label>
+          <output id="layer-opacity-value" for="layer-opacity">80%</output>
+          <input id="layer-opacity" type="range" min="10" max="100" step="5" value="80" aria-label="Harita katmanı saydamlığı">
+        </div>
+        <div class="layer-list">
+          <button class="layer-option" data-layer="water" aria-pressed="false"><span class="layer-icon">💧</span><span class="layer-copy"><span class="layer-name">Su kaynakları</span><span class="layer-desc">Akarsular, göller · hidroğrafya</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="transport" aria-pressed="false"><span class="layer-icon">🛣️</span><span class="layer-copy"><span class="layer-name">Ulaşım</span><span class="layer-desc">Yol ağı · Esri</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="earthquakes" aria-pressed="false"><span class="layer-icon">〰️</span><span class="layer-copy"><span class="layer-name">Afet &amp; deprem</span><span class="layer-desc">Son 30 gün · USGS / AFAD</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="population" aria-pressed="false"><span class="layer-icon">👥</span><span class="layer-copy"><span class="layer-name">Nüfus yoğunluğu</span><span class="layer-desc">NASA GPW · 2020</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="climate" aria-pressed="false"><span class="layer-icon">🌿</span><span class="layer-copy"><span class="layer-name">İklim &amp; bitki örtüsü</span><span class="layer-desc">Arazi örtüsü · NASA 2024</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="soil" aria-pressed="false"><span class="layer-icon">🟤</span><span class="layer-copy"><span class="layer-name">Toprak türleri</span><span class="layer-desc">İl bazında eğitim verisi</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="contours" aria-pressed="false"><span class="layer-icon">〰️</span><span class="layer-copy"><span class="layer-name">İzohips (eş yükselti)</span><span class="layer-desc">Yükselti eğrileri · OpenTopoMap</span></span><span class="switch" aria-hidden="true"></span></button>
+          <button class="layer-option" data-layer="questions" aria-pressed="false"><span class="layer-icon">❓</span><span class="layer-copy"><span class="layer-name">Soru noktaları</span><span class="layer-desc">Harita üzerinde coğrafya soruları</span></span><span class="switch" aria-hidden="true"></span></button>
+        </div>
+        <div class="soil-focus" id="soil-focus" hidden>
+          <label for="soil-place">Haritada öne çıkarılacak tür</label>
+          <div class="water-focus-row">
+            <select id="soil-place">
+              <option value="all">Tüm toprak türleri</option>
+              <option value="Kahverengi orman">Kahverengi orman</option>
+              <option value="Podzol">Podzol</option>
+              <option value="Terra rossa">Terra rossa</option>
+              <option value="Kahverengi bozkır">Kahverengi bozkır</option>
+              <option value="Kestane renkli bozkır">Kestane renkli bozkır</option>
+              <option value="Çernezyom">Çernezyom</option>
+              <option value="Vertisol">Vertisol</option>
+              <option value="Rendzina">Rendzina</option>
+              <option value="Halomorfik">Halomorfik</option>
+              <option value="Hidromorfik">Hidromorfik</option>
+              <option value="Alüvyal">Alüvyal</option>
+              <option value="Kolüvyal">Kolüvyal</option>
+              <option value="Litosol">Litosol</option>
+              <option value="Regosol">Regosol</option>
+              <option value="Lös">Lös</option>
+              <option value="Moren">Moren</option>
+            </select>
+            <button type="button" id="soil-go">Türü göster</button>
+          </div>
+          <p class="soil-focus-help">Bir ili seçerek o il için listelenen toprakları incele. Renkli iller seçtiğin türü içerir; il sınırları kesin toprak sınırlarını göstermez.</p>
+          <p class="soil-groups"><strong>Zonal:</strong> Kahverengi orman, podzol, terra rossa, kahverengi bozkır, kestane renkli bozkır, çernezyom.<br><strong>İntrazonal:</strong> Vertisol, rendzina, halomorfik, hidromorfik.<br><strong>Azonal:</strong> Alüvyal, kolüvyal, litosol, regosol, lös, moren.</p>
+        </div>
+        <div class="water-focus" id="water-focus" hidden>
+          <label for="water-place">Bir akarsu veya göl seç</label>
+          <div class="water-focus-row">
+            <select id="water-place">
+              <option value="kizilirmak">Kızılırmak</option>
+              <option value="sakarya">Sakarya Nehri</option>
+              <option value="yesilirmak">Yeşilırmak</option>
+              <option value="firat">Fırat Nehri</option>
+              <option value="dicle">Dicle Nehri</option>
+              <option value="van">Van Gölü</option>
+              <option value="tuz">Tuz Gölü</option>
+              <option value="beysehir">Beyşehir Gölü</option>
+            </select>
+            <button type="button" id="water-go">Haritada göster</button>
+          </div>
+          <p class="water-focus-help">Seçtiğin gerçek coğrafi konum topografik haritada açılır. Yakınlaştırdıkça akarsu ve göl ayrıntıları görünür.</p>
+        </div>
+      </aside>
+      <article class="map-card">
+        <div class="map-topline">
+          <div class="map-title"><span class="live-dot" aria-hidden="true"></span><span id="map-status">Türkiye — Yükselti kabartması</span></div>
+          <div class="map-actions">
+            <label class="sr-only" for="basemap">Harita tabanı</label>
+            <select class="select" id="basemap" aria-label="Harita tabanı">
+              <option value="terrain">Fiziki harita · OSM</option>
+              <option value="relief" selected>Yükselti kabartması</option>
+              <option value="satellite">Uydu görüntüsü · Esri</option>
+              <option value="nasa">Güncel uydu görüntüsü · NASA</option>
+              <option value="topographic">Topografya · akarsu ve göller</option>
+              <option value="contours">İzohips · OpenTopoMap</option>
+            </select>
+            <button class="select" id="reset-map" type="button">Haritayı sıfırla</button>
+            <button class="select" id="measure-toggle" type="button" aria-pressed="false">↔ Mesafe ölç</button>
+          </div>
+        </div>
+        <div class="map-game-toolbar" id="harita-oyunu" aria-label="Konumu Bul harita oyunu">
+          <div class="map-game-copy">
+            <strong>Konumu Bul</strong>
+            <span>60 saniye · 5 hedef · yaklaştıkça daha çok puan</span>
+            <p class="map-game-prompt" id="map-game-prompt" aria-live="polite">Oyuna başla, sonra haritada hedefi bul.</p>
+            <p class="map-game-legend"><span class="map-game-key map-game-key-target" aria-hidden="true"></span> Turuncu: aranan konum · <span class="map-game-key map-game-key-guess" aria-hidden="true"></span>Mor: senin tahminin</p>
+          </div>
+          <div class="map-game-controls">
+            <span class="map-game-status" id="map-game-status" aria-live="polite">Süre: 60 sn · Puan: 0</span>
+            <button class="button button-green" id="map-game-start" type="button">Oyunu başlat&nbsp; ▶</button>
+          </div>
+        </div>
+        <div id="map" role="application" aria-label="Yakınlaştırılabilir Türkiye haritası"></div>
+        <div class="map-bottom">
+          <span id="map-caption">Harita verisi: OpenStreetMap · Görüntü: Esri. Uydu görüntüsü gerçek zamanlı değildir.</span>
+          <span>Yakınlaştırmak için haritayı kullan</span>
+          <span id="measure-status" aria-live="polite" hidden></span>
+        </div>
+      </article>
+      <aside class="side-card detail-card" aria-label="Katman bilgisi">
+        <div class="side-heading"><h2>Keşif notları</h2><span class="detail-indicator" aria-hidden="true"></span></div>
+        <p class="detail-intro">Seçtiğin katmanın kaynak ve kullanım bilgileri burada.</p>
+        <div class="source-note" id="layer-note" role="status" aria-live="polite"><strong>Bir katman seç.</strong> Haritada gerçek konumları gör; kaynak ve güncellik bilgisi için katman notlarını incele.</div>
+        <div class="lesson">
+          <span class="lesson-label">Coğrafya ipucu</span>
+          <h3>Önce bütüne bak.</h3>
+          <p>Ölçeği değiştirerek bölgesel örüntüler ile yerel ayrıntıları karşılaştır.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="shell atlas-routes" id="rotalar" aria-labelledby="routes-title">
+      <div class="routes-heading reveal">
+        <div>
+          <div class="eyebrow">Harita laboratuvarı · rehberli keşif</div>
+          <h2 id="routes-title">Haritada bir hikâyenin izini sür.</h2>
+          <p>Her rotada konumları adım adım gez, gözlemini yap ve coğrafi ilişkiyi açıklamaya çalış.</p>
+        </div>
+      </div>
+      <div class="route-grid">
+        <article class="route-card reveal">
+          <div class="route-art route-art-river">
+            <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Mavi kıyı suları, akarsu rotası için temsili görsel" loading="lazy">
+            <span>AKARSUYUN YOLCULUĞU</span>
+          </div>
+          <span class="route-number">01 / AKARSU</span>
+          <h3>Kaynaklardan deltaya</h3>
+          <p>Kızılırmak'ın iç kesimlerden Karadeniz kıyısına uzanan yolunu izle.</p>
+          <button class="button button-outline story-start" type="button" data-story="river">Rotayı başlat&nbsp; →</button>
+        </article>
+        <article class="route-card reveal">
+          <div class="route-art route-art-relief">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Yüksek dağ sırtları, yükselti rotası için temsili görsel" loading="lazy">
+            <span>YÜKSELTİ KUŞAKLARI</span>
+          </div>
+          <span class="route-number">02 / YER ŞEKLİ</span>
+          <h3>Batıdan doğuya yükselti</h3>
+          <p>Türkiye'nin farklı yükselti kuşaklarını haritada karşılaştır.</p>
+          <button class="button button-outline story-start" type="button" data-story="relief">Rotayı başlat&nbsp; →</button>
+        </article>
+        <article class="route-card reveal">
+          <div class="route-art route-art-city">
+            <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Şehir silüeti, nüfus rotası için temsili görsel" loading="lazy">
+            <span>İNSAN VE YERLEŞME</span>
+          </div>
+          <span class="route-number">03 / BEŞERÎ</span>
+          <h3>Nüfus nerelerde yoğun?</h3>
+          <p>İki farklı bölgedeki nüfus yoğunluğunu karşılaştır; tek nedene bağlama.</p>
+          <button class="button button-outline story-start" type="button" data-story="population">Rotayı başlat&nbsp; →</button>
+        </article>
+      </div>
+      <article class="story-player" id="story-player" hidden aria-live="polite">
+        <div class="story-player-meta"><span id="story-step-label">Durak 1 / 3</span><button class="text-link" type="button" id="story-close">Rotayı kapat</button></div>
+        <h3 id="story-step-title"></h3>
+        <p id="story-step-description"></p>
+        <div class="story-player-actions">
+          <button class="button button-outline" id="story-previous" type="button">← Önceki durak</button>
+          <button class="button button-green" id="story-next" type="button">Sonraki durak →</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="shell academy-section" id="dersler" aria-labelledby="academy-title">
+      <div class="academy-heading reveal">
+        <div>
+          <div class="eyebrow">Lise coğrafyası · 9–12. sınıf</div>
+          <h2 id="academy-title">Konu öğren, haritada uygula.</h2>
+          <p>Kısa öğrenme hedefleri, harita görevleri ve konuya özel sorularla adım adım ilerle. İlerlemen bu cihazda saklanır.</p>
+        </div>
+        <div class="academy-progress" role="group" aria-label="Ders rotası ilerlemesi">
+          <div class="academy-progress-copy"><span>Tamamlanan konular</span><strong id="academy-progress-label">0 / 16</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Ders rotası ilerlemesi" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0">
+            <span id="academy-progress-bar"></span>
+          </div>
+        </div>
+      </div>
+      <div class="academy-layout reveal">
+        <div class="academy-controls">
+          <div>
+            <label for="study-grade">Sınıf düzeyi</label>
+            <select id="study-grade">
+              <option value="9">9. sınıf</option>
+              <option value="10">10. sınıf</option>
+              <option value="11">11. sınıf</option>
+              <option value="12">12. sınıf</option>
+            </select>
+          </div>
+          <div>
+            <label for="study-topic">Konu</label>
+            <select id="study-topic"></select>
+          </div>
+          <p>Bu, 9–12. sınıflar için seçilmiş 16 konuluk örnek bir rotadır; müfredatın tamamı değildir ve öğretmenin yıllık planına göre uyarlanabilir. Harita veri sınırlamaları görevlerde belirtilir.</p>
+        </div>
+        <article class="academy-lesson" aria-live="polite">
+          <div class="study-meta"><span class="study-chip" id="study-grade-chip">9. sınıf</span><span class="study-chip" id="study-subject-chip">Coğrafi bakış</span><span class="study-chip complete" id="study-complete-chip" hidden>✓ Tamamlandı</span></div>
+          <h3 id="study-title"></h3>
+          <p class="study-description" id="study-description"></p>
+          <div class="study-objective"><strong>Öğrenme hedefi</strong><span id="study-objective"></span></div>
+          <div class="study-task"><strong>Harita görevi</strong><span id="study-task"></span></div>
+          <div class="study-actions">
+            <button class="button button-green" id="study-map-button" type="button">Görevi haritada aç&nbsp; ↗</button>
+            <button class="button button-outline" id="print-lesson" type="button">Çalışma kâğıdı yazdır&nbsp; ⎙</button>
+            <button class="button button-outline" id="study-reset-progress" type="button">Ders ilerlemesini sıfırla</button>
+          </div>
+          <div class="study-question">
+            <h4 id="study-question"></h4>
+            <div class="study-choices" id="study-choices"></div>
+            <p class="study-feedback" id="study-feedback" aria-live="polite"></p>
+          </div>
+        </article>
+      </div>
+      <div class="certificate-panel reveal">
+        <div>
+          <div class="eyebrow">Öğrenme başarını kutla</div>
+          <h3>Başarı belgen</h3>
+          <p id="certificate-status" aria-live="polite">16 konuyu veya tüm kavram kartlarını tamamlayınca belge oluşturabilirsin.</p>
+        </div>
+        <label for="certificate-name">Belgede görünecek ad</label>
+        <input id="certificate-name" type="text" maxlength="80" autocomplete="name" placeholder="Adını yaz">
+        <div class="certificate-actions">
+          <button class="button button-outline" id="certificate-print" type="button" disabled>Yazdır&nbsp; ⎙</button>
+          <button class="button button-green" id="certificate-download" type="button" disabled>Belgeyi indir&nbsp; ↓</button>
+          <a class="button button-outline" href="sertifika.html" target="_blank" rel="noopener">Belge sayfasını aç&nbsp; ↗</a>
+        </div>
+      </div>
+      <section class="print-certificate" id="certificate-document" hidden aria-labelledby="certificate-title">
+        <div class="certificate-sheet">
+          <img class="certificate-art" src="certificate-background.jpg" alt="">
+          <p class="certificate-brand">GEOATLAS <span>·</span> TÜRKİYE COĞRAFYASI</p>
+          <div class="certificate-seal" aria-hidden="true"><span>✦</span></div>
+          <p class="certificate-kicker">BAŞARI BELGESİ</p>
+          <h1 id="certificate-title">Coğrafya Kaşifi</h1>
+          <p class="certificate-awarded">Bu belge</p>
+          <p class="certificate-recipient" id="certificate-recipient"></p>
+          <p class="certificate-description" id="certificate-description"></p>
+          <div class="certificate-footer">
+            <div><span>TAMAMLAMA TARİHİ</span><strong id="certificate-date"></strong></div>
+            <div class="certificate-signature">
+              <span>İMZA</span>
+              <span class="certificate-signature-line" aria-hidden="true"></span>
+              <strong>Coğrafya Öğretmeni</strong>
+            </div>
+          </div>
+          <p class="certificate-note">GeoAtlas dijital öğrenme başarısı · Resmî diploma veya kurum belgesi değildir.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="print-worksheet" id="print-worksheet" hidden aria-labelledby="print-worksheet-title">
+      <p class="print-brand">GEOATLAS · COĞRAFYA ÇALIŞMA KÂĞIDI</p>
+      <h1 id="print-worksheet-title"></h1>
+      <p id="print-worksheet-description"></p>
+      <h2>Öğrenme hedefi</h2>
+      <p id="print-worksheet-objective"></p>
+      <h2>Harita görevi</h2>
+      <p id="print-worksheet-task"></p>
+      <h2>Kendini sına</h2>
+      <p id="print-worksheet-question"></p>
+      <ol id="print-worksheet-choices"></ol>
+      <p class="print-writing-line">Gözlemim / açıklamam:</p>
+      <div class="print-answer-space"></div>
+      <p class="print-source-note">Çalışma kâğıdı GeoAtlas örnek öğrenme rotasından oluşturulmuştur. Öğretmen planına göre uyarlanabilir.</p>
+    </section>
+
+    <section class="shell project-section" id="proje" aria-labelledby="project-title">
+      <div class="project-heading reveal">
+        <div class="eyebrow">Proje yaklaşımı · keşfet, karşılaştır, açıkla</div>
+        <h2 id="project-title">Haritadan coğrafi düşünmeye.</h2>
+        <p>GeoAtlas, lise coğrafyası konularını etkileşimli harita katmanları ve kısa öğrenme görevleriyle bir araya getiren eğitim amaçlı bir web prototipidir.</p>
+        <button class="button button-green presentation-start" id="presentation-start" type="button" aria-pressed="false">Öğretmen sunum modunu aç&nbsp; ↗</button>
+      </div>
+      <div class="project-steps">
+        <article class="project-step reveal">
+          <span class="project-step-number">01</span>
+          <h3>Soruyu belirle</h3>
+          <p>Bir coğrafi konu seç; hangi örüntüyü veya ilişkiyi araştıracağını netleştir.</p>
+        </article>
+        <article class="project-step reveal">
+          <span class="project-step-number">02</span>
+          <h3>Haritada gözlemle</h3>
+          <p>Uygun katmanı aç, lejandı ve verinin kaynağını kontrol et.</p>
+        </article>
+        <article class="project-step reveal">
+          <span class="project-step-number">03</span>
+          <h3>Karşılaştır, yorumla</h3>
+          <p>Farklı bölgeleri ve ölçekleri karşılaştır; haritanın sınırlarını da hesaba kat.</p>
+        </article>
+        <article class="project-step reveal">
+          <span class="project-step-number">04</span>
+          <h3>Bilgini sınayarak pekiştir</h3>
+          <p>Konu sorusunu yanıtla, geri bildirim al ve ilerlemeni bu cihazda takip et.</p>
+        </article>
+      </div>
+      <div class="project-brief reveal">
+        <div>
+          <div class="eyebrow">Sunum için proje çerçevesi</div>
+          <h3>Amaç, yöntem ve ölçülebilir katkı</h3>
+          <p>Bu prototip; harita okuryazarlığını desteklemeyi hedefler. Anonim, yerel mini ön test–son test aracı eklendi; gerçek öğrenme etkisi henüz ölçülmüş değildir ve test doğrulanmış bir ölçme aracı değildir.</p>
+        </div>
+        <details>
+          <summary>Proje özeti ve değerlendirme planı</summary>
+          <p><strong>Amaç:</strong> Öğrencilerin coğrafi örüntüleri harita üzerinden gözlemleyip açıklamalarını destekleyen erişilebilir bir öğrenme prototipi geliştirmek.</p>
+          <p><strong>Yöntem:</strong> Sınıf düzeyine göre konu seçimi, harita katmanıyla gözlem, kısa görev ve geri bildirimli soru akışı.</p>
+          <p><strong>Değerlendirme önerisi:</strong> Prototipteki mini ön test–son test puanları başlangıç düzeyinde karşılaştırma sağlar; görev süresi ve kullanılabilirlik geri bildirimi ayrıca ölçülebilir. Bu test bilimsel etki kanıtı değildir. Katılımcı verisi toplanacaksa okul/öğretmen izni ve gizlilik ilkeleri gözetilmelidir.</p>
+          <p><strong>Kapsam:</strong> 16 konu örnek rotadır; resmî müfredatın tamamı değildir. Harita katmanlarının tarih ve veri sınırları ders görevlerinde belirtilir.</p>
+        </details>
+      </div>
+      <div class="pilot-panel reveal">
+        <div>
+          <div class="eyebrow">Prototip değerlendirme aracı</div>
+          <h3>Ön test ve son test</h3>
+          <p>Anonim mini test puanları yalnızca bu tarayıcıda tutulur; sunucuya gönderilmez. Test, resmî veya doğrulanmış bir ölçme aracı değildir.</p>
+        </div>
+        <div class="pilot-actions">
+          <button class="button button-outline" id="pilot-pretest" type="button">Başlangıç testini başlat</button>
+          <button class="button button-green" id="pilot-posttest" type="button" disabled>Son testi başlat</button>
+          <button class="text-link" id="pilot-reset" type="button">Test sonuçlarını sil</button>
+        </div>
+        <div class="pilot-test" id="pilot-test" hidden>
+          <div class="pilot-progress"><span id="pilot-phase-label">Başlangıç testi</span><span id="pilot-question-number">Soru 1 / 8</span></div>
+          <h4 id="pilot-question"></h4>
+          <div class="pilot-choices" id="pilot-choices"></div>
+          <p class="pilot-feedback" id="pilot-feedback" aria-live="polite"></p>
+          <button class="button button-green" id="pilot-next" type="button" hidden>Sonraki soru →</button>
+        </div>
+        <p class="pilot-result" id="pilot-result" aria-live="polite"></p>
+        <p class="pilot-ethics">Gerçek öğrenci çalışması için öğretmen/okul izni, gönüllü katılım ve uygun bilgilendirme gerekir. Bu mini test tek başına bilimsel etki kanıtı değildir.</p>
+      </div>
+    </section>
+
+    <section class="shell flashcards-section" id="kartlar" aria-labelledby="flashcards-title">
+      <div class="flashcards-heading reveal">
+        <div>
+          <div class="eyebrow">Aktif hatırlama · mini çalışma aracı</div>
+          <h2 id="flashcards-title">Kavramları kartlarla pekiştir.</h2>
+          <p>Önce tanımı kendin hatırla, sonra kartı çevirip örneği kontrol et. “Öğrendim” dediğin kartlar bu cihazda saklanır.</p>
+        </div>
+      </div>
+      <div class="flashcards-layout reveal">
+        <button class="flashcard-button" id="flashcard-card" type="button" aria-label="Kavram kartını çevir" aria-pressed="false">
+          <span class="flashcard-inner">
+            <span class="flashcard-face flashcard-front" id="flashcard-front">
+              <span class="flashcard-label" id="flashcard-grade">9. sınıf · Coğrafi bakış</span>
+              <strong class="flashcard-term" id="flashcard-term"></strong>
+              <span class="flashcard-prompt">Tanımını düşün, sonra kartı çevir ↻</span>
+            </span>
+            <span class="flashcard-face flashcard-back" id="flashcard-back" aria-hidden="true">
+              <span class="flashcard-label">Tanım ve örnek</span>
+              <strong class="flashcard-definition" id="flashcard-definition"></strong>
+              <span class="flashcard-example" id="flashcard-example"></span>
+            </span>
+          </span>
+        </button>
+        <aside class="flashcard-panel" aria-label="Kavram kartı ilerlemesi ve kontroller">
+          <div class="flashcard-count"><span id="flashcard-position">Kart 1 / 24</span><strong id="flashcard-mastered-count">0 / 24 öğrenildi</strong></div>
+          <progress class="flashcard-progress" id="flashcard-progress" value="0" max="24" aria-label="Öğrenilen kavram kartları"></progress>
+          <div class="flashcard-nav">
+            <button type="button" id="flashcard-previous">← Önceki</button>
+            <button type="button" id="flashcard-next">Sonraki →</button>
+          </div>
+          <button class="button button-outline" id="flashcard-flip" type="button" aria-pressed="false">↻ Kartı çevir</button>
+          <button class="button button-green" id="flashcard-master" type="button">✓ Bu kavramı öğrendim</button>
+          <p class="flashcard-message" id="flashcard-message" aria-live="polite">Bir kartı öğrendikçe işaretle; sıradaki kavram otomatik açılır.</p>
+          <button class="text-link" id="flashcard-reset" type="button">Kart ilerlemesini sıfırla</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="shell glossary-section" id="sozluk" aria-labelledby="glossary-title">
+      <div class="glossary-heading reveal">
+        <div class="eyebrow">Hızlı başvuru · ders kavramları</div>
+        <h2 id="glossary-title">Coğrafya sözlüğü.</h2>
+        <p>Bir kavramı ara veya sınıf düzeyine göre süz; açıklama ve örneği birlikte incele.</p>
+      </div>
+      <div class="glossary-controls reveal">
+        <label for="glossary-search">Kavram ara</label>
+        <input id="glossary-search" type="search" placeholder="Örn. izohips, göç, delta">
+        <label for="glossary-grade">Sınıf</label>
+        <select id="glossary-grade">
+          <option value="all">Tüm sınıflar</option>
+          <option value="9">9. sınıf</option>
+          <option value="10">10. sınıf</option>
+          <option value="11">11. sınıf</option>
+          <option value="12">12. sınıf</option>
+        </select>
+      </div>
+      <p class="glossary-status" id="glossary-status" aria-live="polite"></p>
+      <div class="glossary-results" id="glossary-results"></div>
+    </section>
+
+    <section class="shell learn-section" id="oyna">
+      <div class="section-heading reveal">
+        <div><div class="eyebrow">Ders bitti, keşif bitmedi</div><h2>Biraz öğren, biraz oyna.</h2><p>Küçük görevlerle coğrafya bilgini tazele.</p></div>
+        <span class="eyebrow">9–12. sınıf</span>
+      </div>
+      <div class="learn-grid">
+        <article class="learn-card reveal">
+          <span class="card-emoji" aria-hidden="true">🧭</span>
+          <img class="learn-image" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Dağ sıralarını gösteren temsili fotoğraf" loading="lazy">
+          <h3 id="daily-mission-title">Bugünün keşif görevi</h3>
+          <p id="daily-mission-description">Ders rotasından günlük bir harita görevi seçiliyor…</p>
+          <span class="daily-mission-date" id="daily-mission-date"></span>
+          <button class="text-link" id="mission-button">Haritada incele&nbsp; →</button>
+        </article>
+        <article class="learn-card reveal">
+          <span class="card-emoji" aria-hidden="true">🔐</span>
+          <img class="learn-image" src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Deniz ve dalga görünümü, temsili fotoğraf" loading="lazy">
+          <h3>Şifreli coğrafya</h3>
+          <p>İpucu: “Dört mevsim yeşil, her mevsim yağışlı; Türkiye'nin kuzeyinde kıyıya paralel uzanır.” Bu iklimin adı ne?</p>
+          <button class="text-link" id="riddle-button">Cevabı göster&nbsp; →</button>
+          <p class="quiz-feedback" id="riddle-answer" aria-live="polite"></p>
+        </article>
+        <article class="learn-card quiz reveal">
+          <span class="card-emoji" aria-hidden="true">🎯</span>
+          <img class="learn-image" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Göl ve dağ manzarası, temsili fotoğraf" loading="lazy">
+          <h3>Coğrafya soruları</h3>
+          <p class="quiz-question" id="quiz-question"></p>
+          <div class="quiz-actions" id="quiz-actions"></div>
+          <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+          <p class="quiz-progress" id="quiz-progress" aria-live="polite"></p>
+          <div class="badge-list" id="badge-list" aria-label="Kazanılan rozetler"></div>
+          <button class="quiz-next" id="quiz-next" type="button" hidden>Sonraki soru →</button>
+        </article>
+      </div>
+      <section class="review-panel reveal" aria-labelledby="review-title">
+        <div class="review-heading">
+          <div>
+            <div class="eyebrow">Kişisel çalışma listesi</div>
+            <h3 id="review-title">Tekrar edilecekler</h3>
+            <p>Yanlış yanıtladığın sorular burada saklanır. Doğru yanıtladığında listeden otomatik kalkar.</p>
+          </div>
+          <button class="text-link" id="review-clear" type="button" hidden>Tümünü temizle</button>
+        </div>
+        <p class="review-empty" id="review-empty">Henüz tekrar edilecek soru yok. Mini testleri dene!</p>
+        <ul class="review-list" id="review-list" aria-live="polite"></ul>
+        <p class="review-status" id="review-status" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+
+  <button class="exit-presentation" id="presentation-exit" type="button" hidden>Sunum modundan çık&nbsp; ✕</button>
+
+  <div class="vr-viewer" id="vr-viewer" hidden role="dialog" aria-modal="true" aria-label="Telefon için çift ekranlı VR harita görünümü">
+    <div class="vr-eye"><span class="vr-label">SOL GÖZ</span><div class="vr-map" id="vr-left-map"></div></div>
+    <div class="vr-eye"><span class="vr-label">SAĞ GÖZ</span><div class="vr-map" id="vr-right-map"></div></div>
+    <div class="vr-crosshair" aria-hidden="true"></div>
+    <div class="vr-instructions">Telefonu yatay biçimde Cardboard uyumlu gözlüğe yerleştir. Bluetooth kumandayı telefon ayarlarından eşleştir; sol çubukla haritayı gez.</div>
+    <p class="vr-controller-status" id="vr-controller-status" aria-live="polite">Bluetooth kumanda aranıyor…</p>
+    <button class="vr-recenter" id="vr-recenter" type="button">◎ Görünümü ortala</button>
+    <button class="vr-close" id="vr-close" type="button">✕ VR görünümünden çık</button>
+  </div>
+
+  <footer class="shell footer" id="kaynaklar">
+    <span>GeoAtlas · Coğrafyayı keşfet, dünyayı anla.</span>
+    <span>Harita kaynakları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://github.com/codeforgermany/click_that_hood" target="_blank" rel="noreferrer">Türkiye il sınırları</a> · <a href="https://www.esri.com/en-us/home" target="_blank" rel="noreferrer">Esri</a> · <a href="https://earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs" target="_blank" rel="noreferrer">NASA GIBS</a> · <a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noreferrer">USGS</a> · <a href="https://data.tuik.gov.tr/" target="_blank" rel="noreferrer">TÜİK</a> · <a href="https://tdth.afad.gov.tr/" target="_blank" rel="noreferrer">AFAD</a> · <a href="https://www.mgm.gov.tr/" target="_blank" rel="noreferrer">MGM</a> · Görseller: <a href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a></span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="joystick.settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
